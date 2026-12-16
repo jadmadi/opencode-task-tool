@@ -7,7 +7,7 @@
 
 import { Plugin } from "@opencode/plugin"
 
-const VERSION = "2026.10.1"
+const VERSION = "2026.12.0"
 
 type TaskStatus = "open" | "doing" | "done"
 
@@ -115,6 +115,18 @@ function applyAction(items: TaskItem[], input: TaskInput): { items: TaskItem[]; 
 const plugin = Plugin.define({
   id: "task-tool",
   async setup(ctx: any) {
+    const queues = new Map<string, Promise<unknown>>()
+    const serialize = <T>(key: string, task: () => Promise<T>): Promise<T> => {
+      const previous = queues.get(key) ?? Promise.resolve()
+      const run = previous.catch(() => undefined).then(task)
+      queues.set(key, run)
+      const clear = () => {
+        if (queues.get(key) === run) queues.delete(key)
+      }
+      run.then(clear, clear)
+      return run
+    }
+
     await ctx.tool.transform((editor: any) => {
       editor.add({
         name: "task",
@@ -134,11 +146,13 @@ const plugin = Plugin.define({
         },
         execute: async (input: TaskInput, context: { sessionID: string }) => {
           const key = `tasks/${context.sessionID}`
-          const stored = await ctx.storage.get(key)
-          const items: TaskItem[] = Array.isArray(stored) ? (stored as TaskItem[]) : []
-          const result = applyAction(items, input)
-          if (input.action !== "list") await ctx.storage.set(key, result.items)
-          return { content: result.message }
+          return serialize(key, async () => {
+            const stored = await ctx.storage.get(key)
+            const items: TaskItem[] = Array.isArray(stored) ? (stored as TaskItem[]) : []
+            const result = applyAction(items, input)
+            if (input.action !== "list") await ctx.storage.set(key, result.items)
+            return { content: result.message }
+          })
         },
       })
     })

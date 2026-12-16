@@ -22,9 +22,9 @@ curl -fsSL \
 
 For one project, put it in `.opencode/plugins/`. OpenCode V2 discovers single
 `.ts` files in those directories and hot-reloads on change. Tested against
-OpenCode v2.1.4.
+OpenCode v2.5.1.
 
-To pin a release, replace `main` in the URL with a tag such as `v2026.10.1`.
+To pin a release, replace `main` in the URL with a tag such as `v2026.12.0`.
 
 ## Tools
 
@@ -35,12 +35,14 @@ To pin a release, replace `main` in the URL with a tag such as `v2026.10.1`.
 | `list`  | none                      | Returns the tree in order               |
 | `clear` | none                      | Removes every item for the session      |
 
-Status is `open`, `doing`, or `done`. State is stored per session.
+Status is `open`, `doing`, or `done`. State is stored per session. Calls for
+one session are serialized, so concurrent adds keep unique ids and all survive.
 
 ## Tests
 
 ```sh
 bun test
+aube run test:tear
 ```
 
 ## Attribution

@@ -146,6 +146,18 @@ describe("execute", () => {
     expect((await added[0].execute({ action: "list" }, { sessionID: "ses_1" })).content).toBe("T1 [open] First")
   })
 
+  test("serializes concurrent adds without losing one", async () => {
+    const { ctx, added } = makeCtx()
+    await (plugin as any).setup(ctx)
+    const run = (input: any) => added[0].execute(input, { sessionID: "ses_1" })
+    const [first, second] = await Promise.all([
+      run({ action: "add", title: "First" }),
+      run({ action: "add", title: "Second" }),
+    ])
+    expect([first.content, second.content]).toEqual(["added T1: First", "added T2: Second"])
+    expect((await run({ action: "list" })).content).toBe("T1 [open] First\nT2 [open] Second")
+  })
+
   test("a repeated list returns the same ids and does not rewrite storage", async () => {
     const { ctx, added, store } = makeCtx()
     await (plugin as any).setup(ctx)
