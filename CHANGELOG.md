@@ -2,6 +2,13 @@
 
 Notable changes to opencode-task-tool. Versions use CalVer (YYYY.MM.MICRO).
 
+## 2026.12.0
+
+- Serialize task tool calls per session so concurrent adds do not lose updates
+  or duplicate ids.
+- Add a Tear model test for concurrent task tree operations.
+- Verified against OpenCode 2.5.1.
+
 ## 2026.10.1
 
 - Verified against OpenCode 2.1.4. No behavior change.
